@@ -1,5 +1,7 @@
 import streamlit as st
-from scrape import scrape_website,extract_body_content,clean_body_content,split_dom_content
+# In main.py
+from scraper import scrape_website, extract_body_content, clean_body_content, split_dom_content
+from parser import parsing_with_ollama
 
 st.title('Scrape your data')
 url = st.text_input("enter url of website: ")
@@ -16,4 +18,15 @@ if st.button("Scrape site"):
     with st.expander("view DOM content"):                                 # this is basically a button and upon clicking it will expand the dom content that is written in text area
         st.text_area("DOM content",clean_content,height=300)              # this is a text area and will expand upon expanding and will have intial height as 300
     
+
+if 'chunks' in st.session_state:
+    parse_description = st.text_area('Description of the thing you want to parse')
+
+    if st.button('Parse content'):
+        if parse_description:
+            st.write('Parsing the content')
+
+            dom_chunks = split_dom_content(st.session_state.chunks) #basically we need to pass this to a llm and get a response and write it
+            result = parsing_with_ollama(dom_chunks,parse_description)
+            st.write(result)
 
